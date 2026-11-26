@@ -1,30 +1,134 @@
-async function buy(id, sid, amt) {
-  if (!sg) { log("Сначала войдите в кошелёк!"); return; }
-  const names = {1: "Нейросети (ChatGPT / Claude)", 2: "Маркетплейсы (Сертификат)", 3: "Игры и P2P пополнение"};
-  const contact = prompt("Введите ваш @username в Telegram или E-mail для выдачи заказа:");
-  if (!contact) return;
-  try {
-    const v = ethers.parseEther(String(amt));
-    log("1/2 Одобрение " + amt.toLocaleString() + " GUNT...");
-    await (await tk.connect(sg).approve(R, v)).wait();
-    log("2/2 Оплата услуги в сети Base...");
-    const tx = await rt.payService(id, sid, v, ref);
-    await tx.wait();
-    const botUrl = "https://gunt-bot" + ".chuhnin-and10.workers.dev";
-    await fetch(botUrl, {
-      method: "POST",
-      headers: {"Content-Type": "application/json"},
-      body: JSON.stringify({service: names[id] || "Услуга #" + id, contact, amount: amt.toLocaleString(), tx: tx.hash})
-    });
-    log("Оплачено! Заявка отправлена оператору в Telegram. Хэш: " + tx.hash);
-    await upd();
-  } catch (e) { log("Ошибка оплаты: " + (e.reason || e.message)); }
-}<div class="c" style="margin-bottom:14px;border-color:#30363d">
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GUNT Network — Витрина Base Mainnet</title>
+<script src="ethers.js"></script>
+<style>
+body{background:#0d1117;color:#e6edf3;font-family:system-ui,sans-serif;max-width:900px;margin:20px auto;padding:0 16px}
+.c{background:#161b22;border:1px solid #30363d;border-radius:12px;padding:16px;margin-bottom:14px}
+.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px;margin-bottom:14px}
+button{background:#238636;color:#fff;border:none;padding:10px 16px;border-radius:8px;cursor:pointer;font-weight:600;width:100%}
+button:hover{opacity:.9}
+input{background:#0d1117;color:#e6edf3;border:1px solid #30363d;padding:9px;border-radius:8px;width:100%;box-sizing:border-box;margin-bottom:8px}
+.tag{display:inline-block;background:#1f6feb33;color:#58a6ff;padding:3px 8px;border-radius:6px;font-size:12px}
+</style>
+</head>
+<body>
+<div class="c" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">
+  <div>
+    <h2 style="margin:0">GUNT Network <span class="tag">Base Mainnet</span></h2>
+    <div id="waddr" style="font-size:13px;color:#8b949e;margin-top:4px">Кошелёк не подключён</div>
+  </div>
+  <div style="min-width:200px"><button onclick="conn()">Подключить кошелёк</button></div>
+</div>
+
+<div class="g">
+  <div class="c"><div style="color:#8b949e;font-size:13px">Ваш баланс</div><h3 id="bal" style="margin:6px 0">0 GUNT</h3><div id="vip" style="font-size:12px;color:#3fb950">Статус: Базовый</div></div>
+  <div class="c"><div style="color:#8b949e;font-size:13px">Сейф основателя / Эмиссия</div><h3 style="margin:6px 0">5M / 100M GUNT</h3><div style="font-size:12px;color:#8b949e">Автосжигание: 2% при оплате</div></div>
+  <div class="c"><div style="color:#8b949e;font-size:13px">Партнёрская ссылка (+2%)</div><input id="rlink" readonly value="Войдите для получения ссылки"></div>
+</div>
+
+<div class="c" style="border-color:#1f6feb">
+  <h3 style="margin-top:0">Народный старт (покупка GUNT за USDC до запуска Uniswap)</h3>
+  <div style="font-size:13px;color:#8b949e;margin-bottom:10px">Курс: <b>1 USDC = 100 000 GUNT</b> | Доля на кошелёк: <b>5–50 USDC</b> | Цель пула: <b>125 USDC</b></div>
+  <div style="display:flex;gap:10px;flex-wrap:wrap">
+    <input id="usdcAmt" type="number" min="5" max="50" value="5" style="max-width:140px;margin:0">
+    <button style="background:#1f6feb;max-width:240px" onclick="buyGunt()">Купить GUNT за USDC</button>
+  </div>
+</div>
+
+<div class="c">
   <h3 style="margin-top:0">Как купить GUNT и оплатить услугу за 2 минуты (памятка)</h3>
   <div style="font-size:13px;color:#c9d1d9;line-height:1.5">
     1. Установите кошелёк <b>MetaMask</b>, <b>Rabby</b> или <b>Trust Wallet</b> и выберите сеть <b>Base</b>.<br>
-    2. Пополните кошелёк в сети <b>Base</b> через P2P (Bybit / Telegram Wallet): нужно от <b>5 USDC</b> для покупки + <b>$0.2 в ETH (Base)</b> на комиссию сети.<br>
-    3. Нажмите <b>«Купить GUNT за USDC»</b> в блоке выше и подтвердите <b>2 окна</b> в кошельке (1/2 одобрение USDC, 2/2 получение GUNT), затем выберите нужную услугу. Нет кошелька? Пишите в <b>@gunt_ki_orders_bot</b>.
+    2. Пополните кошелёк в сети <b>Base</b> через P2P (Bybit / Telegram Wallet): нужно от <b>5 USDC</b> + <b>$0.2 в ETH (Base)</b> на комиссию сети.<br>
+    3. Нажмите <b>«Купить GUNT за USDC»</b> выше и подтвердите <b>2 окна</b> в кошельке (1/2 одобрение, 2/2 получение GUNT), затем выберите услугу. Нет кошелька? Пишите в <b>@gunt_ki_orders_bot</b>.
   </div>
   <button style="margin-top:10px;background:#7c3aed" onclick="launchDex()">Запустить торги на Uniswap v3 (после сбора 125 USDC)</button>
 </div>
+
+<div class="g">
+  <div class="c"><h3>Нейросети</h3><p style="font-size:13px;color:#8b949e">ChatGPT Plus / Claude Pro (подписка на 1 мес.)</p><b>2 200 000 GUNT</b><button style="margin-top:10px" onclick="buy(1,1,2200000)">Оплатить (5% кешбэк)</button></div>
+  <div class="c"><h3>Маркетплейсы</h3><p style="font-size:13px;color:#8b949e">Цифровой сертификат номиналом 2 500 ₽</p><b>2 800 000 GUNT</b><button style="margin-top:10px" onclick="buy(2,1,2800000)">Оплатить (5% кешбэк)</button></div>
+  <div class="c"><h3>Игры и P2P</h3><p style="font-size:13px;color:#8b949e">Пополнение игрового аккаунта / Steam (5 000 ₽)</p><b>5 500 000 GUNT</b><button style="margin-top:10px" onclick="buy(3,1,5500000)">Оплатить (5% кешбэк)</button></div>
+</div>
+
+<div class="c" id="st" style="font-family:monospace;font-size:13px;color:#58a6ff">Готов к работе в сети Base Mainnet.</div>
+
+<script>
+const T="0x603E1BD79259EbcbAaeD0c83eeC09cA0B89a5bcC";
+const R="0x42617d2C056f5f9e0a009A892412c71a43cE9d52";
+const P="0x250d8095ef4d432e10e305fb8f6b5695eb991558";
+const U="0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913";
+let pr,sg,tk,rt,me,ref=new URLSearchParams(location.search).get("ref")||"0x0000000000000000000000000000000000000000";
+const log=m=>document.getElementById("st").innerText=m;
+
+async function conn(){
+  if(!window.ethereum){log("Установите MetaMask, Rabby или Trust Wallet!");return;}
+  try{
+    pr=new ethers.BrowserProvider(window.ethereum);
+    await pr.send("eth_requestAccounts",[]);
+    try{await window.ethereum.request({method:"wallet_switchEthereumChain",params:[{chainId:"0x2105"}]});}catch(e){}
+    sg=await pr.getSigner(); me=await sg.getAddress();
+    tk=new ethers.Contract(T,["function balanceOf(address) view returns(uint256)","function approve(address,uint256) returns(bool)"],pr);
+    rt=new ethers.Contract(R,["function payService(uint256,uint256,uint256,address)"],sg);
+    document.getElementById("waddr").innerText="Кошелёк: "+me.slice(0,6)+"..."+me.slice(-4)+" (Base)";
+    document.getElementById("rlink").value=location.origin+location.pathname+"?ref="+me;
+    await upd(); log("Кошелёк успешно подключён!");
+  }catch(e){log("Ошибка входа: "+e.message);}
+}
+
+async function upd(){
+  if(!me)return;
+  const b=Number(ethers.formatEther(await tk.balanceOf(me)));
+  document.getElementById("bal").innerText=Math.floor(b).toLocaleString()+" GUNT";
+  document.getElementById("vip").innerText=b>=500000?"Статус: VIP Основатель ⭐":"Статус: Базовый (до VIP: "+Math.max(0,500000-Math.floor(b)).toLocaleString()+" GUNT)";
+}
+
+async function buyGunt(){
+  if(!sg){log("Сначала нажмите «Подключить кошелёк»!");return;}
+  const u=Number(document.getElementById("usdcAmt").value);
+  if(u<5||u>50){log("Укажите сумму от 5 до 50 USDC!");return;}
+  try{
+    const amt=ethers.parseUnits(String(u),6);
+    const usdc=new ethers.Contract(U,["function approve(address,uint256) returns(bool)"],sg);
+    const pool=new ethers.Contract(P,["function contribute(uint256)"],sg);
+    log("1/2 Одобрение "+u+" USDC в кошельке...");
+    await(await usdc.approve(P,amt)).wait();
+    log("2/2 Покупка "+(u*100000).toLocaleString()+" GUNT...");
+    await(await pool.contribute(amt)).wait();
+    log("Успешно куплено "+(u*100000).toLocaleString()+" GUNT!"); await upd();
+  }catch(e){log("Ошибка покупки: "+(e.reason||e.message));}
+}
+
+async function launchDex(){
+  if(!sg){log("Сначала подключите кошелёк!");return;}
+  try{
+    const pool=new ethers.Contract(P,["function launchUniswapPool()"],sg);
+    log("Отправка транзакции запуска пула Uniswap v3...");
+    await(await pool.launchUniswapPool()).wait();
+    log("Пул ликвидности GUNT/USDC запущен на Uniswap v3!");
+  }catch(e){log("Доступно после сбора 125 USDC (или через 30 дней): "+(e.reason||e.message));}
+}
+
+async function buy(id,sid,amt){
+  if(!sg){log("Сначала подключите кошелёк!");return;}
+  const names={1:"Нейросети (ChatGPT / Claude)",2:"Маркетплейсы (Сертификат)",3:"Игры и P2P пополнение"};
+  const contact=prompt("Введите ваш @username в Telegram или E-mail для выдачи заказа:");
+  if(!contact)return;
+  try{
+    const v=ethers.parseEther(String(amt));
+    log("1/2 Одобрение "+amt.toLocaleString()+" GUNT...");
+    await(await tk.connect(sg).approve(R,v)).wait();
+    log("2/2 Оплата услуги в сети Base...");
+    const tx=await rt.payService(id,sid,v,ref); await tx.wait();
+    const botUrl="https://gunt-bot"+".chuhnin-and10.workers.dev";
+    await fetch(botUrl,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({service:names[id]||"Услуга #"+id,contact,amount:amt.toLocaleString(),tx:tx.hash})});
+    log("Оплачено! Заявка отправлена оператору в Telegram. Хэш: "+tx.hash); await upd();
+  }catch(e){log("Ошибка оплаты: "+(e.reason||e.message));}
+}
+</script>
+</body>
+</html>
+
