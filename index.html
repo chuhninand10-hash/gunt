@@ -19,4 +19,12 @@ async function buy(id, sid, amt) {
     log("Оплачено! Заявка отправлена оператору в Telegram. Хэш: " + tx.hash);
     await upd();
   } catch (e) { log("Ошибка оплаты: " + (e.reason || e.message)); }
-}
+}<div class="c" style="margin-bottom:14px;border-color:#30363d">
+  <h3 style="margin-top:0">Как купить GUNT и оплатить услугу за 2 минуты (памятка)</h3>
+  <div style="font-size:13px;color:#c9d1d9;line-height:1.5">
+    1. Установите кошелёк <b>MetaMask</b>, <b>Rabby</b> или <b>Trust Wallet</b> и выберите сеть <b>Base</b>.<br>
+    2. Пополните кошелёк в сети <b>Base</b> через P2P (Bybit / Telegram Wallet): нужно от <b>5 USDC</b> для покупки + <b>$0.2 в ETH (Base)</b> на комиссию сети.<br>
+    3. Нажмите <b>«Купить GUNT за USDC»</b> в блоке выше и подтвердите <b>2 окна</b> в кошельке (1/2 одобрение USDC, 2/2 получение GUNT), затем выберите нужную услугу. Нет кошелька? Пишите в <b>@gunt_ki_orders_bot</b>.
+  </div>
+  <button style="margin-top:10px;background:#7c3aed" onclick="launchDex()">Запустить торги на Uniswap v3 (после сбора 125 USDC)</button>
+</div>
