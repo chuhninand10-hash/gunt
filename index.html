@@ -1,116 +1,22 @@
-<!DOCTYPE html>
-<html lang="ru">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>GUNT Network</title>
-<script src="ethers.js"></script>
-<style>
-body{background:#0d1117;color:#e6edf3;font-family:sans-serif;padding:20px;max-width:900px;margin:auto}
-.g{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:14px 0}
-.c{background:#161b22;border:1px solid #30363d;border-radius:10px;padding:14px}
-button{background:#2563eb;color:#fff;border:0;padding:10px 14px;border-radius:7px;cursor:pointer;width:100%;font-weight:600}
-button:hover{background:#1d4ed8}
-input,select{width:100%;padding:8px;margin:6px 0;background:#0d1117;color:#fff;border:1px solid #30363d;border-radius:6px;box-sizing:border-box}
-pre{background:#010409;padding:12px;border-radius:8px;color:#7ee787;white-space:pre-wrap;border:1px solid #30363d}
-</style>
-</head>
-<body>
-<div style="display:flex;justify-content:space-between;align-items:center">
-  <h2>GUNT Network</h2>
-  <button id="cb" style="width:auto" onclick="conn()">Подключить кошелёк</button>
-</div>
-<div class="g">
-  <div class="c">Баланс:<h3 id="b">—</h3></div>
-  <div class="c">Статус:<h3 id="v">—</h3></div>
-  <div class="c">В обращении:<h3 id="s">—</h3></div>
-</div>
-<div class="c">
-  Партнёрская ссылка (+2%):
-  <input id="rl" readonly value="Подключите кошелёк...">
-</div>
-<div class="g">
-  <div class="c"><h3>Нейросети</h3>
-    <select id="s1"><option>ChatGPT Plus</option><option>Claude Pro</option><option>Gemini</option><option>DeepSeek</option><option>Midjourney</option></select>
-    <input id="d1" placeholder="E-mail / Telegram">
-    <button onclick="buy(1,1,100)">100 GUNT (+5%)</button>
-  </div>
-  <div class="c"><h3>Маркетплейсы</h3>
-    <select id="s2"><option>Wildberries</option><option>Ozon</option><option>Яндекс Маркет</option><option>Amazon</option><option>Apple / Google</option></select>
-    <input id="d2" placeholder="E-mail / Telegram">
-    <button onclick="buy(2,2,250)">250 GUNT (+5%)</button>
-  </div>
-  <div class="c"><h3>Игры и P2P</h3>
-    <select id="s3"><option>Steam</option><option>Telegram Stars</option><option>eSIM</option><option>Обмен на USDC</option></select>
-    <input id="d3" placeholder="Логин / @username">
-    <button onclick="buy(3,3,500)">500 GUNT (+5%)</button>
-  </div>
-</div>
-<pre id="lg">Готов к работе (сеть Base Mainnet).</pre>
-<script>
-const R = "0xaEA3386Ec5a6691c9AA5E65C6E2F5C63D19559d8";
-const T = "0xf781619e00df65c39bc540ae9f887b0d7e61b434";
-const log = (m) => { document.getElementById("lg").textContent = m + "\n" + document.getElementById("lg").textContent; };
-let sg, u, tk, rt;
-
-async function conn() {
+async function buy(id, sid, amt) {
+  if (!sg) { log("Сначала войдите в кошелёк!"); return; }
+  const names = {1: "Нейросети (ChatGPT / Claude)", 2: "Маркетплейсы (Сертификат)", 3: "Игры и P2P пополнение"};
+  const contact = prompt("Введите ваш @username в Telegram или E-mail для выдачи заказа:");
+  if (!contact) return;
   try {
-    if (!window.ethereum) { log("Кошелёк не найден. Откройте расширение Rabby Wallet!"); return; }
-    log("Запрос подключения к Rabby Wallet...");
-    try {
-      await window.ethereum.request({ method: "wallet_switchEthereumChain", params: [{ chainId: "0x2105" }] });
-    } catch (e) {}
-    const p = new ethers.BrowserProvider(window.ethereum);
-    await p.send("eth_requestAccounts", []);
-    sg = await p.getSigner();
-    u = await sg.getAddress();
-    tk = new ethers.Contract(T, [
-      "function balanceOf(address) view returns (uint256)",
-      "function totalSupply() view returns (uint256)",
-      "function approve(address,uint256) returns (bool)"
-    ], sg);
-    rt = new ethers.Contract(R, [
-      "function payForService(uint8,uint256,uint256,uint256)"
-    ], sg);
-    document.getElementById("cb").textContent = u.slice(0, 6) + "..." + u.slice(-4);
-    document.getElementById("rl").value = location.origin + location.pathname + "?ref=" + u;
-    log("Подключён кошелёк: " + u);
-    await upd();
-  } catch (e) {
-    log("Ошибка подключения: " + (e.reason || e.message));
-  }
-}
-
-async function upd() {
-  try {
-    const bal = await tk.balanceOf(u);
-    const sup = await tk.totalSupply();
-    const bNum = Number(ethers.formatEther(bal));
-    document.getElementById("b").textContent = bNum.toLocaleString() + " GUNT";
-    document.getElementById("s").textContent = Number(ethers.formatEther(sup)).toLocaleString() + " GUNT";
-    document.getElementById("v").textContent = bNum >= 10000 ? "VIP Основатель" : "Базовый";
-  } catch (e) {
-    log("Ошибка чтения сети Base: " + (e.reason || e.message));
-  }
-}
-
-async function buy(t, i, a) {
-  if (!sg) { log("Сначала нажмите Подключить кошелёк!"); return; }
-  try {
-    const nm = document.getElementById("s" + i).value;
-    const ds = document.getElementById("d" + i).value;
-    const v = ethers.parseEther(String(a));
-    log("1/2 Одобрение " + a + " GUNT для " + nm + " (" + ds + ")...");
-    await (await tk.approve(R, v)).wait();
+    const v = ethers.parseEther(String(amt));
+    log("1/2 Одобрение " + amt.toLocaleString() + " GUNT...");
+    await (await tk.connect(sg).approve(R, v)).wait();
     log("2/2 Оплата услуги в сети Base...");
-    await (await rt.payForService(t, Math.floor(Date.now() / 1000), v, 0)).wait();
-    log("Готово! Списано " + a + " GUNT (2% сожжено, 0.25% ушло в USDC).");
+    const tx = await rt.payService(id, sid, v, ref);
+    await tx.wait();
+    const botUrl = "https://gunt-bot" + ".chuhnin-and10.workers.dev";
+    await fetch(botUrl, {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({service: names[id] || "Услуга #" + id, contact, amount: amt.toLocaleString(), tx: tx.hash})
+    });
+    log("Оплачено! Заявка отправлена оператору в Telegram. Хэш: " + tx.hash);
     await upd();
-  } catch (e) {
-    log("Ошибка оплаты: " + (e.reason || e.message));
-  }
+  } catch (e) { log("Ошибка оплаты: " + (e.reason || e.message)); }
 }
-</script>
-</body>
-</html>
-
