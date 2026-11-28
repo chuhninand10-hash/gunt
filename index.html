@@ -127,7 +127,7 @@ async function ensureBase(){
 
 async function conn(){
   if(!window.ethereum){
-    log("В обычном Safari / Telegram кошелёк не подключён. Нажмите выше оранжевую кнопку «Открыть в MetaMask» или синюю «Открыть в Trust Wallet»!");
+    alert("Кошелёк не обнаружен! Установите расширение Rabby / MetaMask для браузера или откройте витрину через кнопки MetaMask / Trust Wallet.");log("В обычном Safari / Telegram кошелёк не подключён. Нажмите выше оранжевую кнопку «Открыть в MetaMask» или синюю «Открыть в Trust Wallet»!");
     return;
   }
   if(typeof ethers==="undefined"){
