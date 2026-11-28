@@ -1,89 +1,88 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
 <title>GUNT Network — Витрина Base Mainnet</title>
-<script src="ethers.js"></script>
 <style>
-body{background:#0d1117;color:#e6edf3;font-family:system-ui,sans-serif;max-width:900px;margin:20px auto;padding:0 16px}
+body{background:#0d1117;color:#e6edf3;font-family:-apple-system,BlinkMacSystemFont,system-ui,sans-serif;max-width:900px;margin:16px auto;padding:0 14px;-webkit-tap-highlight-color:transparent}
 .c{background:#161b22;border:1px solid #30363d;border-radius:12px;padding:16px;margin-bottom:14px}
 .g{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px;margin-bottom:14px}
-button{background:#238636;color:#fff;border:none;padding:11px 16px;border-radius:8px;cursor:pointer;font-weight:600;width:100%;font-size:14px}
-button:hover{opacity:.9}
+button,.a-btn{background:#238636;color:#fff;border:none;padding:12px 16px;border-radius:8px;cursor:pointer;font-weight:600;width:100%;font-size:15px;display:block;text-align:center;text-decoration:none;box-sizing:border-box}
+button:active,.a-btn:active{opacity:.8}
 .btn-sec{background:#21262d;border:1px solid #30363d;color:#c9d1d9}
-input{background:#0d1117;color:#e6edf3;border:1px solid #30363d;padding:10px;border-radius:8px;width:100%;box-sizing:border-box;margin-bottom:8px;font-size:15px}
+input{background:#0d1117;color:#e6edf3;border:1px solid #30363d;padding:11px;border-radius:8px;width:100%;box-sizing:border-box;margin-bottom:8px;font-size:16px}
 .tag{display:inline-block;background:#1f6feb33;color:#58a6ff;padding:3px 8px;border-radius:6px;font-size:12px}
-.mob-box{display:none;background:#1f6feb1a;border:1px solid #1f6feb;border-radius:10px;padding:14px;margin-bottom:14px}
+.mob-box{background:#1f6feb1a;border:1px solid #1f6feb;border-radius:10px;padding:14px;margin-bottom:14px}
 .mob-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:8px;margin-top:10px}
-.a-btn{display:block;text-align:center;text-decoration:none;background:#1f6feb;color:#fff;padding:10px 12px;border-radius:8px;font-weight:600;font-size:13px}
 </style>
 </head>
 <body>
 <div class="c" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">
   <div>
     <h2 style="margin:0">GUNT Network <span class="tag">Base Mainnet</span></h2>
-    <div id="waddr" style="font-size:13px;color:#8b949e;margin-top:4px">Нажмите кнопку справа, чтобы войти</div>
+    <div id="waddr" style="font-size:13px;color:#8b949e;margin-top:4px">Нажмите кнопку ниже, чтобы подключить кошелёк</div>
   </div>
-  <div style="min-width:210px"><button id="connBtn" onclick="conn()">Подключить кошелёк</button></div>
+  <div style="min-width:210px;width:100%;max-width:260px"><button type="button" id="connBtn" onclick="conn()">Подключить кошелёк</button></div>
 </div>
 
 <div id="mobBox" class="mob-box">
-  <div style="font-weight:600;color:#58a6ff;margin-bottom:4px">Вы открыли сайт в обычном браузере или внутри Telegram</div>
-  <div style="font-size:13px;color:#c9d1d9">Чтобы подключить кошелёк и оплатить в 1 клик, откройте эту витрину прямо внутри приложения вашего криптокошелька:</div>
+  <div style="font-weight:600;color:#58a6ff;margin-bottom:4px">Вход с телефона (iPhone / Android)</div>
+  <div style="font-size:13px;color:#c9d1d9">В обычном Safari или внутри Telegram кошелёк недоступен — откройте витрину сразу внутри приложения вашего кошелька:</div>
   <div class="mob-grid">
-    <a id="mmLink" class="a-btn" href="#">Открыть в MetaMask</a>
-    <a id="twLink" class="a-btn" style="background:#0500ff" href="#">Открыть в Trust Wallet</a>
-    <button class="btn-sec" onclick="copyUrl()">Скопировать ссылку для Rabby / OKX</button>
+    <a id="mmLink" class="a-btn" style="background:#f6851b" href="https://app.link">Открыть в MetaMask</a>
+    <a id="twLink" class="a-btn" style="background:#0500ff" href="https://trustwallet.com">Открыть в Trust Wallet</a>
+    <button type="button" class="btn-sec" onclick="copyUrl()">Скопировать ссылку для Rabby / OKX</button>
   </div>
 </div>
+
+<div class="c" id="st" style="font-family:monospace;font-size:13px;color:#58a6ff;border-color:#1f6feb">Статус: готов к работе (сеть Base Mainnet).</div>
 
 <div class="g">
   <div class="c">
     <div style="color:#8b949e;font-size:13px">Ваш баланс</div>
     <h3 id="bal" style="margin:6px 0">0 GUNT</h3>
     <div id="vip" style="font-size:12px;color:#3fb950;margin-bottom:8px">Статус: Базовый</div>
-    <button class="btn-sec" style="padding:7px 10px;font-size:12px" onclick="addToken()">+ Отобразить GUNT в кошельке</button>
+    <button type="button" class="btn-sec" style="padding:8px 10px;font-size:13px" onclick="addToken()">+ Добавить GUNT в кошелёк</button>
   </div>
   <div class="c">
     <div style="color:#8b949e;font-size:13px">Прогресс пула «Народный старт»</div>
-    <h3 id="poolStat" style="margin:6px 0">Загрузка... / 125 USDC</h3>
+    <h3 id="poolStat" style="margin:6px 0">0.00 / 125 USDC</h3>
     <div style="font-size:12px;color:#8b949e">Автосжигание: 2% при каждой оплате</div>
   </div>
   <div class="c">
     <div style="color:#8b949e;font-size:13px">Ваша партнёрская ссылка (+2%)</div>
     <input id="rlink" readonly value="Войдите для получения ссылки" onclick="this.select()">
-    <button class="btn-sec" style="padding:7px 10px;font-size:12px" onclick="copyRef()">Скопировать ссылку</button>
+    <button type="button" class="btn-sec" style="padding:8px 10px;font-size:13px" onclick="copyRef()">Скопировать ссылку</button>
   </div>
 </div>
 
 <div class="c" style="border-color:#1f6feb">
   <h3 style="margin-top:0">Шаг 1. Купить GUNT за USDC («Народный старт»)</h3>
-  <div style="font-size:13px;color:#8b949e;margin-bottom:10px">Фиксированный курс до выхода на Uniswap v3: <b>1 USDC = 100 000 GUNT</b> (от 5 до 50 USDC на кошелёк)</div>
+  <div style="font-size:13px;color:#8b949e;margin-bottom:10px">Курс: <b>1 USDC = 100 000 GUNT</b> (от 5 до 50 USDC на кошелёк)</div>
   <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
     <input id="usdcAmt" type="number" min="5" max="50" value="5" oninput="calcGunt()" style="max-width:120px;margin:0">
-    <button style="background:#1f6feb;max-width:230px" onclick="buyGunt()">Купить GUNT за USDC</button>
+    <button type="button" style="background:#1f6feb;max-width:240px" onclick="buyGunt()">Купить GUNT за USDC</button>
     <div id="calcOut" style="font-size:13px;color:#3fb950;font-weight:600">Вы получите: 500 000 GUNT (VIP Основатель ⭐)</div>
   </div>
 </div>
 
+<div class="c">
+  <h3 style="margin-top:0">Шаг 2. Ваш контакт для выдачи заказа (укажите перед оплатой)</h3>
+  <input id="buyerContact" type="text" placeholder="Введите ваш @username в Telegram или E-mail">
+</div>
+
 <div class="g">
-  <div class="c"><h3>Нейросети</h3><p style="font-size:13px;color:#8b949e">ChatGPT Plus / Claude Pro (подписка на 1 мес.)</p><b>2 200 000 GUNT</b><button style="margin-top:10px" onclick="buy(1,1,2200000)">Оплатить (5% кешбэк)</button></div>
-  <div class="c"><h3>Маркетплейсы</h3><p style="font-size:13px;color:#8b949e">Цифровой сертификат номиналом 2 500 ₽</p><b>2 800 000 GUNT</b><button style="margin-top:10px" onclick="buy(2,1,2800000)">Оплатить (5% кешбэк)</button></div>
-  <div class="c"><h3>Игры и P2P</h3><p style="font-size:13px;color:#8b949e">Пополнение игрового аккаунта / Steam (5 000 ₽)</p><b>5 500 000 GUNT</b><button style="margin-top:10px" onclick="buy(3,1,5500000)">Оплатить (5% кешбэк)</button></div>
+  <div class="c"><h3>Нейросети</h3><p style="font-size:13px;color:#8b949e">ChatGPT Plus / Claude Pro (1 мес.)</p><b>2 200 000 GUNT</b><button type="button" style="margin-top:10px" onclick="buy(1,1,2200000)">Оплатить (5% кешбэк)</button></div>
+  <div class="c"><h3>Маркетплейсы</h3><p style="font-size:13px;color:#8b949e">Цифровой сертификат 2 500 ₽</p><b>2 800 000 GUNT</b><button type="button" style="margin-top:10px" onclick="buy(2,1,2800000)">Оплатить (5% кешбэк)</button></div>
+  <div class="c"><h3>Игры и P2P</h3><p style="font-size:13px;color:#8b949e">Пополнение игр / Steam (5 000 ₽)</p><b>5 500 000 GUNT</b><button type="button" style="margin-top:10px" onclick="buy(3,1,5500000)">Оплатить (5% кешбэк)</button></div>
 </div>
 
 <div class="c">
-  <h3 style="margin-top:0">Памятка для новичка (как оплатить за 2 минуты)</h3>
-  <div style="font-size:13px;color:#c9d1d9;line-height:1.6">
-    1. Пополните ваш кошелёк в сети <b>Base</b> через P2P (Bybit / Telegram Wallet): нужно от <b>5 USDC</b> + <b>$0.2 в ETH (Base)</b> на комиссию сети.<br>
-    2. Нажмите <b>«Купить GUNT за USDC»</b> и подтвердите <b>2 окна</b> в кошельке (1/2 разрешение на списание USDC, 2/2 зачисление GUNT).<br>
-    3. Выберите нужную услугу, укажите ваш <b>@username</b> в Telegram — чек сразу уйдёт оператору, а вам вернётся <b>5% кешбэка</b>. Нет кошелька? Пишите в <b>@gunt_ki_orders_bot</b>.
-  </div>
-  <button style="margin-top:12px;background:#7c3aed" onclick="launchDex()">Запустить торги на Uniswap v3 (после сбора 125 USDC)</button>
+  <h3 style="margin-top:0">Управление пулом</h3>
+  <button type="button" style="background:#7c3aed" onclick="launchDex()">Запустить торги на Uniswap v3 (после сбора 125 USDC)</button>
 </div>
 
-<div class="c" id="st" style="font-family:monospace;font-size:13px;color:#58a6ff">Готов к работе в сети Base Mainnet.</div>
-
+<script src="ethers.js"></script>
 <script>
 const T="0x603E1BD79259EbcbAaeD0c83eeC09cA0B89a5bcC";
 const R="0x42617d2C056f5f9e0a009A892412c71a43cE9d52";
@@ -91,24 +90,11 @@ const P="0x250d8095ef4d432e10e305fb8f6b5695eb991558";
 const U="0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913";
 const RPC="https://base.org";
 let pr,sg,tk,rt,me,ref=new URLSearchParams(location.search).get("ref")||"0x0000000000000000000000000000000000000000";
-const log=m=>document.getElementById("st").innerText=m;
 
-(function init(){
-  const fullUrl=location.href;
-  const cleanUrl=fullUrl.replace(/^https?:\/\//,"");
-  document.getElementById("mmLink").href="https://app.link"+cleanUrl;
-  document.getElementById("twLink").href="https://trustwallet.com"+encodeURIComponent(fullUrl);
-  if(!window.ethereum){ document.getElementById("mobBox").style.display="block"; }
-  loadPoolStat();
-})();
-
-async function loadPoolStat(){
-  try{
-    const pub=new ethers.JsonRpcProvider(RPC);
-    const usdc=new ethers.Contract(U,["function balanceOf(address) view returns(uint256)"],pub);
-    const raised=Number(ethers.formatUnits(await usdc.balanceOf(P),6));
-    document.getElementById("poolStat").innerText=raised.toFixed(2)+" / 125 USDC";
-  }catch(e){ document.getElementById("poolStat").innerText="0.00 / 125 USDC"; }
+function log(m){
+  const el=document.getElementById("st");
+  el.innerText="Статус: "+m;
+  el.scrollIntoView({behavior:"smooth",block:"nearest"});
 }
 
 function calcGunt(){
@@ -117,8 +103,17 @@ function calcGunt(){
   document.getElementById("calcOut").innerText="Вы получите: "+g.toLocaleString()+" GUNT"+(g>=500000?" (VIP Основатель ⭐)":"");
 }
 
-function copyUrl(){ navigator.clipboard.writeText(location.href); log("Ссылка скопирована! Вставьте её во вкладку «Браузер» внутри вашего кошелька."); }
-function copyRef(){ const v=document.getElementById("rlink").value; if(v.startsWith("http")){ navigator.clipboard.writeText(v); log("Партнёрская ссылка скопирована!"); } }
+function copyUrl(){
+  const u="https://chuhninand10-hash.github.io/gunt/";
+  if(navigator.clipboard){navigator.clipboard.writeText(u);}
+  log("Ссылка скопирована! Откройте приложение вашего кошелька (MetaMask / Trust / Rabby) -> вкладка Браузер -> вставьте ссылку.");
+}
+
+function copyRef(){
+  const v=document.getElementById("rlink").value;
+  if(v.startsWith("http")&&navigator.clipboard){navigator.clipboard.writeText(v);log("Партнёрская ссылка скопирована!");}
+  else{log("Сначала подключите кошелёк, чтобы получить вашу личную ссылку.");}
+}
 
 async function ensureBase(){
   try{
@@ -132,11 +127,15 @@ async function ensureBase(){
 
 async function conn(){
   if(!window.ethereum){
-    document.getElementById("mobBox").style.display="block";
-    log("Откройте сайт через кнопку «Открыть в MetaMask / Trust Wallet» выше или скопируйте ссылку в браузер вашего кошелька.");
+    log("В обычном Safari / Telegram кошелёк не подключён. Нажмите выше оранжевую кнопку «Открыть в MetaMask» или синюю «Открыть в Trust Wallet»!");
+    return;
+  }
+  if(typeof ethers==="undefined"){
+    log("Библиотека Web3 загружается — подождите 2 секунды и нажмите ещё раз.");
     return;
   }
   try{
+    log("Запрос подключения к кошельку...");
     pr=new ethers.BrowserProvider(window.ethereum);
     await pr.send("eth_requestAccounts",[]);
     await ensureBase();
@@ -144,11 +143,21 @@ async function conn(){
     sg=await pr.getSigner(); me=await sg.getAddress();
     tk=new ethers.Contract(T,["function balanceOf(address) view returns(uint256)","function approve(address,uint256) returns(bool)"],pr);
     rt=new ethers.Contract(R,["function payService(uint256,uint256,uint256,address)"],sg);
-    document.getElementById("waddr").innerText="Подключён: "+me.slice(0,6)+"..."+me.slice(-4)+" (сеть Base)";
-    document.getElementById("connBtn").innerText="Кошелёк активен ✓";
+    document.getElementById("waddr").innerText="Подключён: "+me.slice(0,6)+"..."+me.slice(-4)+" (Base)";
+    document.getElementById("connBtn").innerText="Кошелёк подключён ✓";
+    document.getElementById("mobBox").style.display="none";
     document.getElementById("rlink").value=location.origin+location.pathname+"?ref="+me;
-    await upd(); log("Кошелёк успешно подключён к сети Base Mainnet!");
-  }catch(e){log("Не удалось подключить кошелёк: "+(e.reason||e.message));}
+    await upd(); log("Кошелёк успешно подключён!");
+  }catch(e){log("Ошибка подключения: "+(e.reason||e.message));}
 }
 
+async function addToken(){
+  if(!window.ethereum){log("Откройте витрину внутри приложения кошелька (MetaMask / Trust Wallet).");return;}
+  try{
+    await window.ethereum.request({method:"wallet_watchAsset",params:{type:"ERC20",options:{address:T,symbol:"GUNT",decimals:18}}});
+    log("Токен GUNT добавлен в ваш кошелёк!");
+  }catch(e){log("Добавление отменено.");}
+}
+
+async function upd(){
 
