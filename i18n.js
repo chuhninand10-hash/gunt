@@ -1,0 +1,31 @@
+const D={
+"нажмите кнопку ниже, чтобы подключить кошелек":"Click below to connect wallet",
+"подключить кошелек":"Connect Wallet",
+"кошелек подключен":"Wallet Connected",
+"вход с телефона (iphone / android)":"Mobile Access (iPhone / Android)",
+"открыть в metamask":"Open in MetaMask",
+"открыть в trust wallet":"Open in Trust Wallet",
+"скопировать ссылку для rabby / okx":"Copy link for Rabby / OKX",
+"статус: готов к работе (сеть base mainnet).":"Status: Ready (Base Mainnet).",
+"нейросети":"AI Subscriptions",
+"маркетплейсы":"Marketplaces",
+"игры и p2p":"Games & P2P",
+"цифровой сертификат 2 500 ₽":"Digital Gift Card (2,500 RUB)",
+"цифровой сертификат 2 500 р":"Digital Gift Card (2,500 RUB)",
+"steam (крупный)":"Steam Top-up (Large)",
+"пополнение steam (5 000 ₽)":"Steam Top-up (5,000 RUB)",
+"пополнение игр / steam (5 000 р)":"Game / Steam Top-up (5,000 RUB)",
+"steam старт":"Steam Starter",
+"пополнение steam (1 000 ₽)":"Steam Top-up (1,000 RUB)",
+"подписка ultimate (1 мес.)":"Ultimate Subscription (1 mo.)",
+"карта пополнения ps ($20)":"PSN Gift Card ($20)",
+"оплатить (5% кешбэк)":"Pay (5% cashback)",
+"шаг 2. ваш контакт для выдачи заказа (укажите перед оплатой)":"Step 2. Contact for order delivery (before payment)",
+"управление пулом":"Pool Management",
+"запустить торги на uniswap v3 (после сбора 125 usdc)":"Launch Uniswap v3 (after 125 USDC)",
+"бесплатный airdrop: 50 000 gunt":"Free Airdrop: 50,000 GUNT",
+"автоматическая раздача через смарт-контракт base (1 раз на кошелек, осталось до 60 мест).":"Automated Base smart contract airdrop (1 per wallet, up to 60 spots).",
+"забрать 50 000 gunt":"Claim 50,000 GUNT"};
+const M=new WeakMap();let L=localStorage.getItem("gunt_lang")||((navigator.language||"").startsWith("ru")?"ru":"en");
+function applyLang(l){L=l;localStorage.setItem("gunt_lang",l);const b=document.getElementById("langBtn");if(b)b.textContent=l==="ru"?"EN":"RU";const inp=document.getElementById("buyerContact");if(inp)inp.placeholder=l==="ru"?"Введите ваш @username в Telegram или E-mail":"Enter your Telegram @username or E-mail";const w=document.createTreeWalker(document.body,4);let n;while(n=w.nextNode()){if(!M.has(n))M.set(n,n.nodeValue);const o=M.get(n);const k=o.replace(/\s+/g," ").trim().toLowerCase().replace(/ё/g,"е");n.nodeValue=l==="en"&&D[k]?D[k]:o;}}
+window.toggleLang=()=>applyLang(L==="ru"?"en":"ru");applyLang(L);
